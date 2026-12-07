@@ -1,0 +1,117 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SenStock</title><style>*{box-sizing:border-box}body{margin:0;background:#f2f5fa;color:#14243e;font:16px system-ui}main{max-width:760px;margin:auto;padding:20px}header{background:#14243e;color:white;padding:24px;border-radius:18px}h1{margin:0}button,input,select,textarea{font:inherit;padding:11px;border:1px solid #cbd5e1;border-radius:9px;background:white;color:inherit}button{cursor:pointer}button.active,.primary{background:#24569a;color:white;border-color:#24569a}nav,.row,.quick{display:flex;gap:8px;flex-wrap:wrap;align-items:center}nav{margin:16px 0}article,details,section.panel{background:white;border:1px solid #dce4ef;border-radius:12px;padding:14px;margin:8px 0}.row label{flex:1;min-width:150px}input[type=checkbox]{width:22px;height:22px;vertical-align:middle;accent-color:#24569a}input[type=number]{width:100px}.quick{margin-top:10px}small{color:#52647c}#search,textarea{width:100%}textarea{min-height:220px}summary{cursor:pointer;font-weight:bold}form{display:grid;gap:10px}footer{position:sticky;bottom:0;background:#f2f5fa;padding:12px 0}footer button{width:100%}button.danger{color:#a32929}#notice{min-height:24px} [hidden]{display:none!important}</style><main><header><small style="color:#93c5fd">KITCHEN STOCK ASSISTANT</small><h1>SenStock</h1><div>Smarter kitchen ordering.</div><div style="margin-top:14px;font-size:13px;color:#dbeafe">Designed &amp; Developed by Kismat Sen</div></header><nav id="nav"></nav><div id="notice" role="status"></div><div id="content"></div><div style="text-align:center;color:#52647c;font-size:12px;padding:18px 0">Designed &amp; Developed by Kismat Sen<br>© 2026 Kismat Sen · Version 1.0</div><footer id="footer"></footer></main><script>
+const raw=`Rocket|box|1
+Mix leaves|box|1
+Cos lettuce|box|1
+Iceberg|box|1
+Green cabbage|head|3,6,7,8
+Red cabbage|head|1
+Celery|box|1
+Broccoli|box|1
+Cauliflower|box|1
+Tomato|box|1
+Cucumber|box|1
+Green capsicum|box|1
+Yellow capsicum|box|1
+Red capsicum|box|1
+Zucchini|box|1
+Eggplant|box|1
+Mushroom|box|1
+Corn|box|1
+Avocado|box|1
+Brown onion|bag|1
+Red onion|bag|1
+Peeled garlic|each|4
+Parsley (market bunch)|bunch|3,4
+Coriander (market bunch)|bunch|2,3
+Spring onions (market bunch)|bunch|1,3
+Bean sprouts|each|1,2,3,4
+Snow pea sprouts|g|500
+Carrot|kg|4,6,7
+Carrot cut|kg|10
+Sweet potato|kg|3,4,6,7
+Sweet potato cut|kg|10
+Peeled potatoes|bag|3,4,5
+Chat potato|kg|5,6
+Pumpkin|bag|1,3,4
+Lemon|kg|1,2,3
+#fruit
+Watermelon|each|1,2
+Rockmelon|each|1,2
+Honeydew|each|1,2
+Grapes|kg|0.5,1,2,3
+Strawberry|kg|0.5,1,1.5,2
+Blueberry|kg|0.5,1,1.5,2
+Kiwi|kg|1,2,3
+Apple|kg|1,2,3
+#dry
+Bacon rashers (rindless)|kg|6
+Basil pesto|kg|2
+BBQ sauce|each|2
+Beef burger patties|pieces|100
+Beetroot|A10|3
+Black pepper|kg|1
+Bread crumbs|bag|2
+Caesar dressing|each|2|check
+Cheese slices|each|2
+Chickpeas|each|4
+Chips (10mm straight cut, UltraFast)|box|10
+Coco powder|pack|1
+Coleslaw dressing|each|2|check
+Cottonseed oil|× 20 L|2
+Cream, fresh thickened|box|1|L:5
+Curry puff|pack|3
+Devil wings|box|1
+Edamame soya beans|kg|5
+Eggs|box|1
+Feta cheese|bucket|1
+Fettuccine pasta (no. 12)|pack|3
+Frozen corn kernels|pack|1
+Honey|bottle|1
+Lamb shanks|box|1
+Lemongrass sauce|box|1
+Mayonnaise|bucket (15 L)|1
+Mixed nuts|pack|1
+Mozzarella cheese|pack|5
+Nuggets|box|1
+Olives|kg|10|bucket:1
+Parmesan cheese, shaved|pack|5
+Parmesan cheese, shredded|pack|5
+Peas|kg|4
+Peri peri|box|1
+Pineapple, sliced|A10|1
+Potato scallops|kg|9|pieces:100
+Potato wedges (crinkle cut, 6 × 1.1 kg)|box|1
+Prawns|bag|6
+Seafood salad mix|box|2
+Seaweed|each|6
+Seeded mustard|each|1
+Black sesame seeds|pack|1
+White sesame seeds|each|1|kg:1
+Soy sauce|each|2|check
+Sour cream|kg|2
+Spring roll|box|1
+Sun dried tomato|kg|4
+Sweet chilli sauce|L|5
+Tenders|box|1
+Thousand island|each|2|check
+Tomato sauce|each|1|check
+Turmeric, ground|kg|1
+Vegeta|kg|1
+Vegetable oil|each|1|check
+Wheaten corn flour|kg|5
+Whole peeled tomatoes|box|1
+Tortilla wrap|box|1
+ABC sweet soy sauce (Kecap Manis)|each|1|check
+Sweet potato wedges|box|1|check
+Salt|kg|1|check
+Sugar|kg|1|check
+American mustard|each|1|check
+Sago|g|1|check
+#skf
+Schnitzel|box|1
+Kebab|box|1
+Fillet|kg|1`;
+let cat='Veggies',fruit=false;const seed=[];for(const line of raw.split('\n')){if(line[0]==='#'){fruit=line==='#fruit';cat=line==='#dry'?'Dry Foods':line==='#skf'?'SKF':'Veggies';continue}let [name,unit,q,extra]=line.split('|');seed.push({id:String(seed.length+1),name,cat,fruit,unit,quick:q.split(',').map(Number),extra:extra||''})}const $=id=>document.getElementById(id);let storageOK=true;function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){storageOK=false;return d}}let items=load('ko.items',seed),selected=load('ko.selected',{}),history=load('ko.history',[]),tab='Veggies',query='',fruitOpen=false;function save(){try{localStorage.setItem('ko.items',JSON.stringify(items));localStorage.setItem('ko.selected',JSON.stringify(selected));localStorage.setItem('ko.history',JSON.stringify(history))}catch(e){storageOK=false;$('notice').textContent='Storage unavailable. Changes may not survive closing this page.'}}function el(tag,text,cls){let n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n}function btn(text,fn,cls){let b=el('button',text,cls);b.type='button';b.onclick=fn;return b}function go(t){tab=t;query='';render()}function valid(s){return Number.isFinite(+s.q)&&+s.q>0&&(['kg','g','L'].includes(s.u)||Number.isInteger(+s.q))}function fmt(s){let n=+s.q,u=s.u;if(u==='kg'&&n<1)return `${Math.round(n*1000)} g`;let plural={box:'boxes',bag:'bags',head:'heads',bunch:'bunches',pack:'packs',bucket:'buckets',bottle:'bottles',pieces:'pieces'};return `${n} ${n===1&&u==='pieces'?'piece':n!==1?(plural[u]||u):u}`}function list(){return items.filter(i=>selected[i.id])}function orderText(){return ['Veggies','Dry Foods','SKF'].map(c=>{let a=list().filter(i=>i.cat===c);return a.length?c+'\n'+a.map(i=>i.name+': '+fmt(selected[i.id])).join('\n'):''}).filter(Boolean).join('\n\n')}function product(i){let a=el('article'),r=el('div',null,'row'),l=el('label'),check=el('input');check.type='checkbox';check.checked=!!selected[i.id];check.onchange=()=>{if(check.checked)selected[i.id]={q:i.quick[0],u:i.unit};else delete selected[i.id];save();render()};l.append(check,document.createTextNode(' '+i.name));r.append(l,el('small',fmt(selected[i.id]||{q:i.quick[0],u:i.unit})));a.append(r);if(i.extra==='check')a.append(el('small','Confirm unit / quantity'));if(selected[i.id]){let s=selected[i.id],q=el('div',null,'quick');if(i.extra.includes(':')){let [u,n]=i.extra.split(':');for(let [unit,def] of [[i.unit,i.quick[0]],[u,+n]])q.append(btn(unit,()=>{selected[i.id]={q:def,u:unit};save();render()},s.u===unit?'active':''))}for(let n of (s.u===i.unit?i.quick:[+i.extra.split(':')[1]]))q.append(btn(fmt({q:n,u:s.u}),()=>{s.q=n;save();render()},+s.q===n?'active':''));let input=el('input');input.type='number';input.min='0';input.step=['kg','g','L'].includes(s.u)?'any':'1';input.value=s.q;input.setAttribute('aria-label','Quantity for '+i.name);input.oninput=()=>{s.q=input.value;save();updateFooter();r.lastChild.textContent=valid(s)?fmt(s):'Invalid quantity'};q.append(input,el('small',s.u));a.append(q)}return a}
+function updateFooter(){let f=$('footer');f.replaceChildren();if(['Veggies','Dry Foods','SKF'].includes(tab)){let b=btn('Review order · '+list().length+' selected',()=>go('Order'),'primary');b.disabled=!list().length||!list().every(i=>valid(selected[i.id]));f.append(b)}}function render(){let n=$('nav'),c=$('content');n.replaceChildren();c.replaceChildren();for(let t of ['Veggies','Dry Foods','SKF','Order','History','Manage'])n.append(btn(t,()=>go(t),tab===t?'active':''));if(!storageOK)$('notice').textContent='Storage unavailable; keep a backup.';if(['Veggies','Dry Foods','SKF','Manage'].includes(tab)){let search=el('input');search.id='search';search.placeholder='Search items';search.value=query;search.oninput=()=>{query=search.value;drawList()};c.append(search);let holder=el('div');holder.id='holder';c.append(holder);drawList()}else if(tab==='Order'){c.append(el('h2','Selected items'));let a=el('textarea');a.readOnly=true;a.value=orderText();c.append(a);let ok=list().length&&list().every(i=>valid(selected[i.id]));let copy=btn('Copy order',()=>copyText(a.value),'primary'),record=btn('Save to history',()=>{history.unshift({date:new Date().toLocaleString(),text:a.value});save();$('notice').textContent='Order saved to history.'});copy.disabled=record.disabled=!ok;c.append(copy,record,btn('Reset order',()=>{if(confirm('Clear all selected items?')){selected={};save();render()}}));if(!ok)c.append(el('p','Select items and enter valid quantities first.'))}else{c.append(el('h2','Order history'));if(!history.length)c.append(el('p','No saved orders yet.'));history.forEach(h=>{let a=el('article');a.append(el('strong',h.date));let p=el('pre',h.text);p.style.whiteSpace='pre-wrap';a.append(p,btn('Copy',()=>copyText(h.text)));c.append(a)})}updateFooter()}
+function drawList(){let h=$('holder');h.replaceChildren();let a=items.filter(i=>(tab==='Manage'||i.cat===tab)&&i.name.toLowerCase().includes(query.toLowerCase()));if(tab==='Manage'){h.append(btn('+ Add item',()=>editor(),'primary'));for(let i of a){let r=el('article',null,'row');let l=el('label',i.name+' · '+i.cat+' · '+i.unit);r.append(l,btn('Edit',()=>editor(i)),btn('Remove',()=>{if(confirm('Remove '+i.name+'?')){items=items.filter(x=>x.id!==i.id);delete selected[i.id];save();render()}},'danger'));h.append(r)}return}for(let i of a.filter(i=>!i.fruit))h.append(product(i));let fruits=a.filter(i=>i.fruit);if(fruits.length){let d=el('details');d.open=fruitOpen||!!query;d.ontoggle=()=>{if(!query)fruitOpen=d.open};d.append(el('summary','Mix Fruits · '+fruits.filter(i=>selected[i.id]).length+' selected'));fruits.forEach(i=>d.append(product(i)));h.append(d)}}
+function editor(i){let h=$('holder');h.replaceChildren();let f=el('form');function field(label,value){let l=el('label',label),a=el('input');a.value=value||'';a.required=true;l.append(el('br'),a);f.append(l);return a}let name=field('Item name',i?.name),category=el('select');for(let v of ['Veggies','Dry Foods','SKF']){let o=el('option',v);category.append(o)}category.value=i?.cat||'Veggies';f.append(category);let fruit=el('input');fruit.type='checkbox';fruit.checked=!!i?.fruit;let fl=el('label','Inside Mix Fruits ');fl.append(fruit);f.append(fl);let unit=field('Unit (e.g. kg, box, bag)',i?.unit||'kg'),quick=field('Default and quick quantities (comma separated)',i?.quick.join(',')||'1'),extra=field('Alternative unit:quantity, or check, or none',i?.extra||'none');let b=el('button','Save item','primary');b.type='submit';f.append(b,btn('Cancel',render));f.onsubmit=e=>{e.preventDefault();let qs=quick.value.split(',').map(Number),u=unit.value.trim(),ex=extra.value.trim();if(!name.value.trim()||!u||!qs.every(q=>valid({q,u}))||(ex!=='none'&&ex!=='check'&&(!ex.includes(':')||!ex.split(':')[0].trim()||!valid({u:ex.split(':')[0],q:ex.split(':')[1]})))){alert('Enter valid quantities and units.');return}let obj={id:i?.id||String(Date.now()),name:name.value.trim(),cat:category.value,fruit:category.value==='Veggies'&&fruit.checked,unit:u,quick:qs,extra:ex==='none'?'':ex};if(i){items=items.map(x=>x.id===i.id?obj:x);delete selected[i.id]}else items.push(obj);save();render()};h.append(f)}async function copyText(t){try{await navigator.clipboard.writeText(t);$('notice').textContent='Order copied.'}catch(e){let a=el('textarea');a.value=t;document.body.append(a);a.select();let ok=document.execCommand('copy');a.remove();$('notice').textContent=ok?'Order copied.':'Copy unavailable; select the order text manually.'}}render();</script></html>
